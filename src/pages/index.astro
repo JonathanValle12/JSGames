@@ -1,40 +1,175 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Card from '../components/Card.astro';
-import cardsData from '../data/cardsData.json';
+import Layout from "../layouts/Layout.astro";
+import cardsData from "../data/cardsData.json";
+import GameDetail from "../components/GameDetail.astro";
+import GameThumb from "../components/GameThumb.astro";
+import ChevronIcon from "../components/icons/Chevronicon.astro";
 
-const reverseCardsData = [...cardsData].sort((a, b) => b.id - a.id);
+const PORTFOLIO_URL = "http://localhost:4321/";
+const PER_PAGE = 4; // Cuantas miniaturas se ven a la vez
+
+// El más nuevo primero
+const games = [...cardsData].sort((a, b) => b.id - a.id);
+const pages = Math.ceil(games.length / PER_PAGE);
+
+// Estilo de los botones de página (flechas)
+const pagerButton =
+	"inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#2E3547] bg-[#12151C] cursor-pointer hover:border-[#6B7690] disabled:opacity-40 disabled:cursor-default disabled:hover:border-[#2E3547]";
 ---
 
-<Layout title="JSGames.">
-	<div class="max-w-[1200px] mx-auto my-[60px] px-5">
-		<main>
-			<header class="flex items-center justify-center gap-4 mb-[100px]">
-				<h1 class="text-8xl font-bold uppercase tracking-wide text-gray-800 text-center relative p-5 overflow-hidden bg-clip-text bg-gradient-to-r from-white/20 to-white/20">
+<Layout title="JSGames">
+	<div class="max-w-[1200px] mx-auto sm:px-10">
+		<header class="flex items-center py-6">
+			<div class="flex items-center gap-3">
+				<img
+					src="./img/javascript.png"
+					alt=""
+					class="w-[38px] h-[38px] rounded-[10px] -rotate-[4deg]"
+				/>
+				<span class="font-['Space_Grotesk'] font-bold text-[22px] tracking-wide">
 					JSGames
-					<span class="absolute top-1/2 left-[-150%] w-[300%] h-[300%] bg-gradient-to-r from-transparent via-white/20 to-transparent transform -translate-y-1/2 rotate-[15deg] animate-[shine_3s_infinite_linear]"></span>
+				</span>
+			</div>
+		</header>
+		<main>
+			<section class="flex flex-col gap-6 pt-14 pb-14">
+				<span class="self-start inline-flex items-center gap-[10px] border border-[#2E3547] bg-[#12151C] rounded-full px-4 py-2 text-sm text-[#C7CEDD]">
+					<span class="w-2 h-2 rounded-full bg-[#F7DF1E]"></span>
+					JavaScript vanilla · Sin dependencias
+				</span>
+				<h1 class="font-['Space_Grotesk'] font-bold text-4xl sm:text-6xl leading-[1.05] tracking-tight max-w-[840px]">
+					Juegos clásicos hechos con{" "}
+					<span class="text-[#F7DF1E]">JavaScript puro</span>
 				</h1>
-				<img src="./img/javascript.png" class="w-[125px] h-[125px] rounded-md rotate-2 shadow-lg transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl" />
-			</header>
+				<p class="text-lg sm:text-xl leading-relaxed text-[#A3ACBF] max-w-[620px]">
+					Juegos hechos desde cero. Pruébalos en el navegador o echa
+					un vistazo al código.
+				</p>
+			</section>
 
-			<!-- Contenedor Grid -->
-			<section class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-10 w-full">
-				<!-- Itera sobre el array de datos para crear las tarjetas -->
-				{reverseCardsData.map((card, index) => (
-					<Card key={index} card={card} indice={reverseCardsData.length - index - 1} />
-				))}
+			<section
+				id="juegos"
+				data-per-page={PER_PAGE}
+				class="flex flex-col gap-10 pb-[72px]"
+			>
+				<!-- Ficha grande del juego seleccionado -->
+				<div>
+					{games.map((game, i) => (
+						<GameDetail game={game} active={i === 0} />
+					))}
+				</div>
+
+				<div class="flex flex-col gap-4">
+					<div class="flex items-center justify-between gap-3 border-t border-[#232836] pt-6">
+						<span class="text-[13px] font-semibold tracking-[0.1em] uppercase text-[#8A93A6]">
+							Todos los juegos · {games.length}
+						</span>
+
+						<!-- Flechas: solo si hay más de una página -->
+						{pages > 1 && (
+							<div class="flex items-center gap-2">
+								<button
+									type="button"
+									data-prev
+									disabled
+									aria-label="Página anterior"
+									class={pagerButton}
+								>
+									<ChevronIcon direction="left" />
+								</button>
+								<span
+									data-page-label
+									class="min-w-12 text-center text-sm text-[#A3ACBF]"
+								>
+									1 / {pages}
+								</span>
+								<button
+									type="button"
+									data-next
+									aria-label="Página siguiente"
+									class={pagerButton}
+								>
+									<ChevronIcon direction="right" />
+								</button>
+							</div>
+						)}
+					</div>
+
+					<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 content-start">
+						{games.map((game, i) => (
+							<GameThumb
+								game={game}
+								page={Math.floor(i / PER_PAGE)}
+								selected={i === 0}
+							/>
+						))}
+					</div>
+				</div>
 			</section>
 		</main>
 	</div>
 </Layout>
 
-<style>
-	@keyframes shine {
-		0% {
-			left: -150%;
-		}
-		100% {
-			left: 150%;
-		}
+<style is:global>
+	[data-detail]:not([data-active]) {
+		display: none;
+	}
+	[data-thumb]:not([data-visible]) {
+		display: none;
+	}
+	[data-thumb][aria-pressed="true"] {
+		border-color: var(--c) !important;
+		background: #171b26;
 	}
 </style>
+
+<script>
+	const root = document.querySelector<HTMLElement>("#juegos")!;
+	const perPage = Number(root.dataset.perPage);
+	const details = root.querySelectorAll<HTMLElement>("[data-detail]");
+	const thumbs = root.querySelectorAll<HTMLElement>("[data-thumb]");
+	const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
+	const next = root.querySelector<HTMLButtonElement>("[data-next]");
+	const label = root.querySelector<HTMLElement>("[data-page-label]");
+	const pages = Math.ceil(thumbs.length / perPage);
+
+	let selected = 0; // juego seleccionado
+	let page = 0; // página de miniaturas
+
+	// Pinta el estado actual en la página
+	function render() {
+		details.forEach((el, i) =>
+			el.toggleAttribute("data-active", i === selected),
+		);
+		thumbs.forEach((el, i) => {
+			el.toggleAttribute(
+				"data-visible",
+				Math.floor(i / perPage) === page,
+			);
+			el.setAttribute("aria-pressed", String(i === selected));
+		});
+		if (prev && next && label) {
+			prev.disabled = page === 0;
+			next.disabled = page === pages - 1;
+			label.textContent = `${page + 1} / ${pages}`;
+		}
+	}
+
+	thumbs.forEach((el, i) =>
+		el.addEventListener("click", () => {
+			selected = i;
+			render();
+		}),
+	);
+
+	prev?.addEventListener("click", () => {
+		page--;
+		render();
+	});
+	next?.addEventListener("click", () => {
+		page++;
+		render();
+	});
+
+	render();
+</script>

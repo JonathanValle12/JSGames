@@ -1,0 +1,22 @@
+---
+const { game, page, selected = false } = Astro.props;
+const { id, title, imagen, color } = game;
+
+const number = String(id).padStart(2, '0');
+---
+
+<button 
+    type="button" 
+    data-thumb 
+    {...(page === 0 && { 'data-visible': '' })} 
+    aria-pressed={selected ? 'true' : 'false'} 
+    style={`--c: ${color}`}
+    class="flex flex-col gap-3 min-w-0 p-3 pb-[14px] border border-[#232836] rounded-2xl bg-[#12151C] text-left cursor-pointer transition-colors hover:border-[#3A4358] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+
+    <img src={imagen} alt={`Vista previa de ${title}`} class="block w-full aspect-[5/3] object-cover rounded-[10px]" />
+    <span class="flex items-baseline gap-[10px] min-w-0">
+        <span class="font-['Space_Grotesk'] font-bold text-[15px] text-[color:var(--c)]">#{number}</span>
+		<span class="font-['Space_Grotesk'] font-bold text-xl truncate">{title}</span>
+    </span>
+
+</button>

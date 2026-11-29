@@ -1,0 +1,41 @@
+---
+import ExternalLinkIcon from "./icons/ExternalLinkIcon.astro";
+import GitHubIcon from "./icons/GitHubIcon.astro";
+
+
+const { game, active = false } = Astro.props;
+const { id, title, description, imagen, etiquetas, github, demo, color } = game;
+
+const number = String(id).padStart(2, '0');
+---
+
+<article data-detail {...(active && { 'data-active': ''})} style={`--c: ${color}`} class="flex flex-wrap items-center gap-10">
+    <div class="flex-[3_1_480px] min-w-0">
+        <img src={imagen} alt={`Vista previa de ${title}`} class="block w-full aspect-[5/3] object-cover bg-[#12151C] border border-[#232836] border-t-[3px] border-t-[color:var(--c)] rounded-[20px]" />
+    </div>
+
+    <div class="flex-[2_1_320px] min-w-0 flex flex-col gap-[14px]">
+        <span class="font-['Space_Grotesk'] font-bold text-base text-[color:var(--c)]">#{number}</span>
+		<h2 class="font-['Space_Grotesk'] font-bold text-[40px] leading-[1.1] tracking-tight">{title}</h2>
+		<p class="text-base leading-relaxed text-[#A3ACBF]">{description}</p>
+
+        <ul class="flex flex-wrap gap-2">
+            {
+                etiquetas.map((etiqueta: string) => (
+                    <li class="text-[13px] text-[#C7CEDD] bg-[#1B2030] rounded-full px-3 py-1">{etiqueta}</li>
+                ))
+            }
+        </ul>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+            <a href={demo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[color:var(--c)] text-[#0B0D12] text-[15px] font-semibold hover:bringhtness-110">
+                <ExternalLinkIcon />
+                Demo
+            </a>
+            <a href={github} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] border border-[#3A4358] text-[#F2F4F8] text-[15px] font-semibold hover:border-[#A3ACBF]">
+                <GitHubIcon />
+                Código
+            </a>
+        </div>
+    </div>
+</article>
